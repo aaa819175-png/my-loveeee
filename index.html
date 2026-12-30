@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — إلى جَنان</title>
+  <style>
+    :root {
+      --bg: #0f0d14;
+      --card: #1a1624;
+      --accent: #e07a9f;
+      --accent-2: #f3c677;
+      --text: #f7f4fa;
+      --muted: #b9b1c7;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #251b33, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      flex: 1;
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .hero-img {
+      width: 100%;
+      max-height: 380px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .quote-box {
+      background: rgba(255,255,255,0.04);
+      border-right: 4px solid var(--accent);
+      padding: 16px;
+      border-radius: 12px;
+      line-height: 1.95;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), #c85a84);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn.secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .options { display: grid; gap: 10px; margin: 12px 0; }
+    .opt {
+      text-align: right;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .opt.selected {
+      border-color: var(--accent-2);
+      background: rgba(243,198,119,0.14);
+    }
+    .feedback {
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 6px;
+      background: rgba(224,122,159,0.14);
+      border: 1px solid rgba(224,122,159,0.35);
+      color: #ffdbe8;
+    }
+    .feedback.ok {
+      background: rgba(243,198,119,0.12);
+      border-color: rgba(243,198,119,0.35);
+      color: #fff0c2;
+    }
+    .arena {
+      position: relative;
+      height: 300px;
+      background: rgba(0,0,0,0.28);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .heart {
+      position: absolute;
+      font-size: 28px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bouquet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .rose-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rose-card.open {
+      border-color: var(--accent);
+      background: rgba(224,122,159,0.12);
+    }
+    .letter {
+      white-space: pre-line;
+      line-height: 2.08;
+      font-size: 16px;
+      background: rgba(255,255,255,0.03);
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    textarea, input {
+      width: 100%;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-family: inherit;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <span id="stepLabel">المرحلة 1 من 6</span>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <button class="btn secondary" id="resetBtn" style="padding:6px 12px;font-size:12px;">إعادة</button>
+    </div>
+
+    <!-- 1. Welcome -->
+    <section id="stage-1">
+      <h1>أهلاً بكِ في 2027 يا جَنان</h1>
+      <div class="quote-box">
+كل عام وأنتِ الأقرب إلى قلبي، وأجمل بداية تفتح أبواب الخير في حياتي.
+هذا الرابط صممته لكِ ليكون رحلة هادئة من 6 محطات: أسئلة، لعبة، باقة ورد، فقرة خاصة بصورتكِ، وفي النهاية رسالتي الطويلة لكِ.
+خذي وقتكِ، وكل خطوة تنحفظ تلقائياً.
+      </div>
+      <div class="row">
+        <button class="btn" onclick="goStage(2)">ابدئي الرحلة</button>
+      </div>
+    </section>
+
+    <!-- 2. Quiz (Part 1 + Part 2) -->
+    <section id="stage-2" class="hidden">
+      <h2>الأسئلة (جزأين: 5 + 5)</h2>
+      <div class="tabs">
+        <button class="btn secondary" id="tabPart1" onclick="setQuizPart(1)">الجزء الأول (1–5)</button>
+        <button class="btn secondary" id="tabPart2" onclick="setQuizPart(2)">الجزء الثاني (6–10)</button>
+      </div>
+      <div id="quizContainer"></div>
+      <div class="row">
+        <button class="btn secondary" onclick="goStage(1)">السابق</button>
+        <button class="btn" onclick="goStage(3)">الانتقال للعبة</button>
+      </div>
+    </section>
+
+    <!-- 3. Mini Game -->
+    <section id="stage-3" class="hidden">
+      <h2>لعبة صيد قلوب 2027</h2>
+      <p style="color:var(--muted)">اجمعي 15 قلباً خلال 30 ثانية لفتح باقة الورد.</p>
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <div>القلوب: <strong id="score">0</strong> / 15</div>
+        <div>الوقت: <strong id="timer">30</strong>ث</div>
+      </div>
+      <div class="arena" id="arena"></div>
+      <div class="row">
+        <button class="btn" id="startGameBtn" onclick="startGame()">ابدئي اللعبة</button>
+        <button class="btn secondary" onclick="goStage(4)">تخطي إلى الباقة</button>
+      </div>
+    </section>
+
+    <!-- 4. Virtual Bouquet -->
+    <section id="stage-4" class="hidden">
+      <h2>باقة 2027 (12 وردة)</h2>
+      <p style="color:var(--muted)">افتحي الوردات الـ 12 لتقرئي رسالة كل شهر.</p>
+      <div class="row">
+        <button class="btn" id="openRoseBtn" onclick="openNextRose()">افتحي الوردة التالية</button>
+        <button class="btn" id="toBestGirlBtn" disabled onclick="goStage(5)">الفقرة التالية</button>
+      </div>
+      <div class="bouquet-grid" id="bouquetGrid"></div>
+    </section>
+
+    <!-- 5. Best Girl in the World (Photo + Ghazal) -->
+    <section id="stage-5" class="hidden">
+      <h2>مين أحلى بنت في العالم؟</h2>
+      <img class="hero-img" src="jinan.jpg" alt="جَنان" />
+      <div class="quote-box" id="ghazalBox"></div>
+      <div class="row">
+        <button class="btn secondary" onclick="goStage(4)">السابق</button>
+        <button class="btn" onclick="goStage(6)">الرسالة الأخيرة</button>
+      </div>
+    </section>
+
+    <!-- 6. Final Letter & Capsule -->
+    <section id="stage-6" class="hidden">
+      <h2>رسالة بداية العام</h2>
+      <div class="letter" id="letterBox"></div>
+
+      <h3 style="margin-top:24px;">كبسولة 2027</h3>
+      <label>أمنية تتمنينها في 2027:
+        <input id="wishInput" placeholder="اكتبي أمنيتك..." />
+      </label>
+      <label style="display:block;margin-top:10px;">مكان تحبين أن نزوره معاً:
+        <input id="placeInput" placeholder="تركيا، عمان، أو أي مكان..." />
+      </label>
+      <label style="display:block;margin-top:10px;">كلمة تحبين أن تسمعيها مني:
+        <textarea id="wordInput" rows="2" placeholder="اكتبي هنا..."></textarea>
+      </label>
+      <div class="row">
+        <button class="btn" onclick="copySummary()">نسخ ملخص إجاباتي لإرساله لليث</button>
+        <span id="copyStatus" style="align-self:center;color:var(--accent-2);font-size:14px;"></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const recipientName = "جَنان";
+    const daughterName = "جِنان";
+    const STORAGE_KEY = "janann_2027_full_v2";
+
+    const ghazalText = `يا ${recipientName}، والله إنّك أحلى واحدة في العالم، وجمالكِ مو كلام عابر ولا مجاملة، جمال يوقف الزمن عنده. عيونكِ لحالهم حكاية؛ فيهم صفاء وهدوء يطمن القلب قبل ما يأسره، ونظرة بتسحب الواحد من كل ضجة الدنيا. وبياضكِ ناعم ومضيء كأنه ضوّ فجر هادي، يبان في حضوركِ من غير أي تكلّف. أما رسمة أنفكِ فموزونة ومرتبة كأنها خُطّت بقلم فنان، وثمّكِ وابتسامتكِ إذا طلعت بيصير للّحظة معنى ثاني، ضحكة خفيفة تردّ الروح وتملأ المكان دفء. «الزين زين ولو قام من النوم»، وأنتِ زينكِ طبيعي، راقي، ويشبهكِ أنتِ وبس.`;
+
+    const finalLetterText = `${recipientName}، يا مَن تَسكنُ في الروحِ قبلَ الحرف، وتَستبقُ النبضَ إذا ذُكِرَ اسمُها:
+
+أكتبُ إليكِ هذه الرسالةَ في مستهلّ عامٍ جديد، وأنا أستحضرُ كلَّ لحظةٍ جمعتني بكِ، وكلَّ موقفٍ أثبتَ لي أنَّ وجودَكِ في حياتي لم يكنْ عابراً، بل كانَ توفيقاً كاملاً من الله. عامٌ مضى، وتبدّلتْ فيه وجوهٌ وأحداث، وبقيتِ أنتِ الثابتَ الذي لا يتزعزع، والميناءَ الذي أعودُ إليه كلّما اشتدَّ بي التعبُ أو تاهتْ بي الدروب.
+
+أولُ ما أُريدُ أن أُجدّدهُ لكِ في هذه السنة هو إيماني العميقُ بقدرتكِ، وشغفي برؤيتكِ وأنتِ تَصعدينَ سلّمَ المجدِ خطوةً إثرَ خطوة. حلمُكِ بإكمالِ دراستكِ في تركيا ليسَ مجردَ سفرٍ أو تغييرِ جغرافيا، بل هو فصلٌ مشرّفٌ من حكايتكِ، واختبارٌ حقيقيٌّ لصلابتكِ وذكائكِ. لا تخشي الغربةَ ولا بُعدَ المسافات، فالعقولُ الكبيرةُ لا تصغرُ في المنفى، بل تَتّسِعُ وتَنضج، والقلوبُ الصادقةُ لا تضعفُ بالبعد، بل تزدادُ نقاءً واشتعالاً. ستتعبينَ في بعضِ الليالي، وستواجهينَ محاضراتٍ ثقيلةً وأياماً تمتحنُ صبرَكِ، لكنّي أراكِ من الآن وأنتِ تَقفينَ على أعتابِ النجاحِ مرفوعةَ الرأس، وقد حوّلتِ التحدّي إلى شهادةٍ تَفخرينَ بها، وإلى تجربةٍ تُضيفُ إلى شخصيّتكِ هيبةً فوقَ هيبتها. وأنا هنا، خلفكِ وأمامكِ، أُشجّعُكِ بكلِّ ما أملك، وأفرحُ بكلِّ علامةٍ تَرفعكِ، وبكلِّ خطوةٍ تُقرّبُكِ من غايتكِ.
+
+وإذا كانَ العلمُ طريقَكِ إلى المجد، فإنَّ الزواجَ هو الوعدُ الذي يجمعُنا تحت سقفٍ واحدٍ بالحلالِ والسكينة. لم أُحبّكِ يوماً بعقليةِ العابرين، ولم أَرسمْ معكِ مستقبلاً مؤقتاً يُمحى مع تغيّرِ الظروف. أنا أراكِ شريكةَ عمري، وأُمَّ أبنائي — وفي مقدّمتهم ابنتُنا ${daughterName} — وسيدةَ البيتِ الذي أُريدُ أن أَبنيهَ لبنةً لبنةً على الاحترامِ والمودّةِ والستر. أتخيّلُ اليومَ الذي تنتهي فيهِ فصولُ الانتظار، وتُطوى فيهِ مسافاتُ الشوق، لنبدأَ حياتنا الحقيقية: بيتاً يَعمُرُ بصوتِكِ، وطمأنينةً لا تُشترى بمال، وقهوةً صباحيةً تجمعُنا بعدَ سنواتٍ من الصبرِ والوفاء. الزواجُ بالنسبةِ لي ليسَ نهايةَ قصةٍ رومانسية، بل هو بدايةُ العهدِ الأكبر: أن أكونَ لكِ سنداً حينَ يَثقلُ العالم، وأن تكوني لي سَكَناً حينَ يَضيقُ صدري، وأن نَكبرَ معاً ونحنُ على قلبٍ واحد، لا يَكسِرُنا زمنٌ ولا تُفرّقُنا عثرة.
+
+ولأنَّ الطريقَ إلى الزواجِ يبدأُ بصدقِ النيةِ وثباتِ الموقف، أُريدُكِ أن تعلمي أنَّ غيابي المؤقتَ أو بُعدَ المكانِ لن يغيّرَ شيئاً من التزامي تجاهكِ. سأظلُّ عندَ وعدي، أعملُ وأجتهدُ لأكونَ أهلاً لليومِ الذي أَطرقُ فيهِ بابَكِ مطمئناً، وأُهديكِ اسماً وحياةً تليقانِ بنقائكِ. كلُّ يومٍ يمرُّ في 2027 ليسَ سوى عدٍّ تنازليٍّ نحوَ لحظةٍ أراكِ فيها إلى جانبي، لا تفصلُنا شاشةٌ ولا يَمنعُنا سفر.
+
+ثمّ أعودُ إليكِ لأقول: إنَّ هذه السنة الجديدةِ أُريدها سنةَ اكتمال، لا مجردَ تمنٍّ عابر. أُريدُ أن أراكِ وقد حقّقتِ في دراستكِ ما يليقُ بطموحكِ، وأن أرى في عينيكِ يقيناً بأنَّ ما بيننا أعمقُ من أن يَذبُل. سنواجهُ أياماً صعبةً، وسنختلفُ أحياناً لأنَّنا بشر، لكنَّ القاعدةَ التي أُؤمنُ بها هي أنَّ مَن يُريدُ البقاءَ يَجدُ ألفَ سببٍ للتمسّك، وأنا مُتمسّكٌ بكِ إلى أبعدِ مدى.
+
+حافظي على نفسكِ، وعلى أحلامكِ، وعلى قلبكِ الطيب. لا تدعي قلقَ المستقبلِ يسرقُ فرحةَ اللحظة، ولا تظنّي أنَّ الطريقَ طويلٌ ما دمتِ تَسيرينَ فيهِ بإيمانٍ وعزيمة. عامٌ سعيدٌ عليكِ يا ${recipientName}، عامٌ يَليقُ بقلبكِ، ويُقرّبُنا أكثرَ فأكثرَ من اليومِ الذي نكونُ فيهِ لبعضنا، للأبد.`;
+
+    const questions = [
+      // الجزء الأول (1-5)
+      { part: 1, q: "شو أول شي رح تعمليه أول ما توصلي تركيا؟", opts: ["أرتب السكن", "أطلع أتمشى", "أتصل بليث"] },
+      { part: 1, q: "شو أكثر تفصيل يشدك في كلام ليث؟", opts: ["الاهتمام", "الدعم", "المزح"] },
+      { part: 1, q: "لو زعلتي في 2027، شو أسرع صلح؟", opts: ["قهوة", "طلعة", "رسالة طويلة"] },
+      { part: 1, q: "لو اخترنا صورة لـ 2027، شو تكون؟", opts: ["تخرجك", "سفرنا", "بيتنا"] },
+      { part: 1, q: "جاهزة تبدئي سنة جديدة مليانة إنجاز؟", opts: ["أكيد", "بكل حماس"] },
+
+      // الجزء الثاني (6-10)
+      {
+        part: 2,
+        q: "مين أكثر واحد عنيد؟",
+        opts: [recipientName, "ليث", `${recipientName} وليث مع بعض`],
+        expected: recipientName,
+        okText: "حكم محكمة، العناد مسجل باسمك من زمان.",
+        roast: "لا لا، العناد مسجل باسمك يا جَنان، لا تحاولي تتهربي."
+      },
+      {
+        part: 2,
+        q: "مين أكثر واحد بيغار؟",
+        opts: [recipientName, "ليث", `${recipientName} وليث مع بعض`],
+        expected: "ليث",
+        okText: "صح، أنا بغار أكثر.",
+        roast: "غلط، أنا بغار أكثر، ومين يحكي غير هيك غلطان."
+      },
+      {
+        part: 2,
+        q: "مين أكثر واحد بيحب الثاني؟",
+        opts: [recipientName, "ليث", `${recipientName} وليث مع بعض`],
+        expected: `${recipientName} وليث مع بعض`,
+        okText: "قد بعض، بس بالقلب أنا سبّاق.",
+        roast: "لا، أنا بحبك أكثر، بس خلينا نقول قد بعض عشان ما تزعلي."
+      },
+      {
+        part: 2,
+        q: "مين أكثر واحد بيشتاق للثاني؟",
+        opts: [recipientName, "ليث", `${recipientName} وليث مع بعض`],
+        expected: "ليث",
+        okText: "أكيد أنا، لا خلاف.",
+        roast: "أصلاً أنا بشتاق لك أكثر، لا تزاودي عليّ بهي."
+      },
+      {
+        part: 2,
+        q: "مين أكثر واحد بيرضى أسرع؟",
+        opts: [recipientName, "ليث", `${recipientName} وليث مع بعض`],
+        expected: "ليث",
+        okText: "بسرعة البرق، بس بضل أراضيكي عادي.",
+        roast: "أكيد أنا برضى أسرع، بس بضل أراضيكي عادي."
+      }
+    ];
+
+    const roses = [
+      "يناير: بداية هادية ونية صادقة.",
+      "فبراير: دفء القلب رغم برد الشتاء.",
+      "مارس: خطوة تقرّبك من حلمك.",
+      "أبريل: راحة بال بعد كل تعب.",
+      "مايو: ضحكة تفتح أبواب الخير.",
+      "يونيو: ثبات في وجه أي اختبار.",
+      "يوليو: أمل يكبر مع كل يوم.",
+      "أغسطس: فخر بإنجازاتك في الدراسة.",
+      "سبتمبر: طمأنينة لا تهزّها المسافات.",
+      "أكتوبر: وعد بالبقاء مهما تغيّر الزمن.",
+      "نوفمبر: شكر على كل تفصيل صغير.",
+      "ديسمبر: اقتراب اليوم الذي نكون فيه معاً."
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      stage: 1,
+      quizPart: 1,
+      answers: {},
+      rosesOpened: 0,
+      wish: "",
+      place: "",
+      word: ""
+    };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function goStage(n) {
+      state.stage = n;
+      save();
+      render();
+    }
+
+    function setQuizPart(part) {
+      state.quizPart = part;
+      save();
+      renderQuiz();
+    }
+
+    function render() {
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById("stage-" + i).classList.toggle("hidden", state.stage !== i);
+      }
+      document.getElementById("stepLabel").textContent = `المرحلة ${state.stage} من 6`;
+      document.getElementById("progressBar").style.width = ((state.stage / 6) * 100) + "%";
+      document.getElementById("ghazalBox").textContent = ghazalText;
+      document.getElementById("letterBox").textContent = finalLetterText;
+
+      renderQuiz();
+      renderBouquet();
+
+      document.getElementById("wishInput").value = state.wish || "";
+      document.getElementById("placeInput").value = state.place || "";
+      document.getElementById("wordInput").value = state.word || "";
+    }
+
+    function renderQuiz() {
+      document.getElementById("tabPart1").classList.toggle("secondary", state.quizPart !== 1);
+      document.getElementById("tabPart2").classList.toggle("secondary", state.quizPart !== 2);
+
+      const box = document.getElementById("quizContainer");
+      box.innerHTML = "";
+      questions.forEach((item, idx) => {
+        if (item.part !== state.quizPart) return;
+        const wrap = document.createElement("div");
+        wrap.style.marginBottom = "16px";
+        wrap.innerHTML = `<div><strong>${idx + 1}. ${item.q}</strong></div>`;
+
+        const opts = document.createElement("div");
+        opts.className = "options";
+        const chosen = state.answers[idx];
+
+        item.opts.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "opt" + (chosen === opt ? " selected" : "");
+          btn.textContent = opt;
+          btn.onclick = () => {
+            state.answers[idx] = opt;
+            save();
+            renderQuiz();
+          };
+          opts.appendChild(btn);
+        });
+        wrap.appendChild(opts);
+
+        if (chosen && item.expected) {
+          const isOk = chosen === item.expected;
+          const fb = document.createElement("div");
+          fb.className = "feedback" + (isOk ? " ok" : "");
+          fb.textContent = isOk ? item.okText : item.roast;
+          wrap.appendChild(fb);
+        }
+        box.appendChild(wrap);
+      });
+    }
+
+    let gameTimer = null, spawnTimer = null, score = 0, timeLeft = 30;
+    function startGame() {
+      clearInterval(gameTimer);
+      clearInterval(spawnTimer);
+      score = 0; timeLeft = 30;
+      document.getElementById("score").textContent = score;
+      document.getElementById("timer").textContent = timeLeft;
+      const arena = document.getElementById("arena");
+      arena.innerHTML = "";
+
+      spawnTimer = setInterval(() => {
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = "💗";
+        h.style.left = Math.random() * (arena.clientWidth - 36) + "px";
+        h.style.top = Math.random() * (arena.clientHeight - 36) + "px";
+        h.onclick = () => {
+          score++;
+          document.getElementById("score").textContent = score;
+          h.remove();
+          if (score >= 15) {
+            clearInterval(gameTimer);
+            clearInterval(spawnTimer);
+            goStage(4);
+          }
+        };
+        arena.appendChild(h);
+        setTimeout(() => h.remove(), 1400);
+      }, 550);
+
+      gameTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(gameTimer);
+          clearInterval(spawnTimer);
+          alert("انتهى الوقت! أعيدي المحاولة أو اضغطي تخطي إلى الباقة.");
+        }
+      }, 1000);
+    }
+
+    function renderBouquet() {
+      const grid = document.getElementById("bouquetGrid");
+      grid.innerHTML = "";
+      roses.forEach((text, i) => {
+        const open = i < state.rosesOpened;
+        const card = document.createElement("div");
+        card.className = "rose-card" + (open ? " open" : "");
+        card.innerHTML = `<div>${open ? "🌹" : "🔒"}</div><div style="font-size:13px;line-height:1.5">${open ? text : "وردة مغلقة"}</div>`;
+        grid.appendChild(card);
+      });
+      const done = state.rosesOpened >= roses.length;
+      document.getElementById("openRoseBtn").disabled = done;
+      document.getElementById("toBestGirlBtn").disabled = !done;
+    }
+
+    function openNextRose() {
+      if (state.rosesOpened < roses.length) {
+        state.rosesOpened++;
+        save();
+        renderBouquet();
+      }
+    }
+
+    document.addEventListener("input", e => {
+      if (e.target.id === "wishInput") state.wish = e.target.value;
+      if (e.target.id === "placeInput") state.place = e.target.value;
+      if (e.target.id === "wordInput") state.word = e.target.value;
+      save();
+    });
+
+    function copySummary() {
+      const lines = [
+        `ملخص كبسولة 2027 — ${recipientName}`,
+        `الأمنية: ${state.wish || "-"}`,
+        `المكان: ${state.place || "-"}`,
+        `الكلمة: ${state.word || "-"}`,
+        "إجابات الأسئلة:",
+        ...questions.map((q, i) => `- ${q.q}: ${state.answers[i] || "-"}`)
+      ].join("\n");
+      navigator.clipboard.writeText(lines).then(() => {
+        document.getElementById("copyStatus").textContent = "تم النسخ.";
+      });
+    }
+
+    document.getElementById("resetBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { stage: 1, quizPart: 1, answers: {}, rosesOpened: 0, wish: "", place: "", word: "" };
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
